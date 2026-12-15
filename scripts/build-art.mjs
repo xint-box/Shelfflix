@@ -2,7 +2,7 @@
 // For each book category, finds a PUBLIC-DOMAIN artwork on Wikimedia Commons and saves
 // data/art.json (image URL + title + artist + license page). Only works whose license
 // says "Public domain" / "PD" / "CC0" are accepted. The site shows credits at the bottom.
-import { writeFile } from "node:fs/promises";
+import { writeFile, readFile } from "node:fs/promises";
 
 const UA = { "User-Agent": "ShelfflixBot/1.0 (https://github.com/xint-box/Shelfflix; personal book library)" };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -32,7 +32,12 @@ async function search(q) {
     prop: "imageinfo", iiprop: "url|size|mime|extmetadata", iiurlwidth: "560",
     iiextmetadatafilter: "LicenseShortName|Artist|ObjectName",
   });
-  const r = await fetch("https://commons.wikimedia.org/w/api.php?" + p, { headers: UA });
+  let r;
+  for (let k = 0; k < 4; k++) { // Wikimedia sometimes rate-limits: wait and retry
+    r = await fetch("https://commons.wikimedia.org/w/api.php?" + p, { headers: UA });
+    if (r.ok) break;
+    await sleep(2000 * (k + 1));
+  }
   if (!r.ok) throw new Error("HTTP " + r.status);
   const pages = Object.values((await r.json()).query?.pages || {}).sort((a, b) => a.index - b.index);
   return pages.map((pg) => {
@@ -47,8 +52,11 @@ async function search(q) {
   }).filter(Boolean);
 }
 
-const out = {};
+// Keep artwork already chosen (delete an entry from data/art.json to have it re-picked).
+let out = {};
+try { out = JSON.parse(await readFile(new URL("../data/art.json", import.meta.url), "utf8")); } catch {}
 for (const [cat, qs] of Object.entries(QUERIES)) {
+  if (out[cat]) { console.log("keep", cat); continue; }
   for (const q of qs) {
     try {
       const hit = (await search(q)).find((x) => /jpe?g|png/.test(x.mime) && PD.test(x.license) && x.w >= 900 && x.thumb);

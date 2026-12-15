@@ -128,24 +128,48 @@ function tilesSection(title, items, onClick) {
 const groupBy = (arr, f) => arr.reduce((m, x) => { const k = f(x); if (k) (m[k] ||= []).push(x); return m; }, {});
 const seriesSort = (a, b) => (a.n ?? 999) - (b.n ?? 999) || a.title.localeCompare(b.title);
 
+const tried = new Set();
+function firstGood(urls) {
+  return new Promise((resolve) => {
+    const next = (k) => {
+      if (k >= urls.length) return resolve(null);
+      const im = new Image(); im.referrerPolicy = "no-referrer";
+      im.onload = () => (im.naturalWidth > 50 ? resolve(urls[k]) : next(k + 1));
+      im.onerror = () => next(k + 1);
+      im.src = urls[k];
+    };
+    next(0);
+  });
+}
 function hero(books) {
   const pool = books.filter((b) => b.series && b.n === 1).slice(0, 7);
   const w = document.createElement("section"); w.className = "hero";
   let i = 0;
   const draw = () => {
-    const b = pool[i], m = infoOf(b), c = coverOf(b);
-    w.innerHTML = `<div class="hero-bg" style="${c ? `background-image:url('${esc(c)}')` : placeholder(b)}"></div>
+    const b = pool[i], m = infoOf(b), urls = [b.cover, m.cover, m.cover2].filter(Boolean);
+    w.innerHTML = `<div class="hero-bg" style="${placeholder(b)}"></div>
       <div class="hero-in"><div class="hero-text">
         <div class="tags">• ${esc(b.genre)} &nbsp;•&nbsp; ${esc(b.series)} &nbsp;•&nbsp; ${esc(m.year || "")}</div>
         <h2>${esc(b.title)}</h2><p>${esc(m.desc || "By " + b.author)}</p>
         <div class="hero-btns"><button class="btn primary" data-open>▶ Details</button>
         <button class="round" data-fav>${favs.has(b.id) ? "♥" : "+"}</button></div></div>
-        ${c ? `<img class="hero-cover" src="${esc(c)}" alt="" referrerpolicy="no-referrer">` : ""}</div>
+        </div>
       <div class="dots">${pool.map((_, k) => `<i class="${k === i ? "on" : ""}" data-k="${k}"></i>`).join("")}</div>`;
     $("[data-open]", w).onclick = () => openDetail(b.id);
     $("[data-fav]", w).onclick = () => { toggleFav(b.id); draw(); };
     w.querySelectorAll(".dots i").forEach((d) => (d.onclick = () => { i = +d.dataset.k; draw(); }));
-    if (!c) enqueue(b, true).then(() => { if (pool[i] === b) draw(); });
+    // Try each cover URL in order; use the first one that really loads (sharp, full size).
+    firstGood(urls).then((u) => {
+      if (!u || !w.isConnected || pool[i] !== b) return;
+      $(".hero-bg", w).style.backgroundImage = `url('${u}')`;
+      const img = Object.assign(new Image(), { className: "hero-cover", alt: "", referrerPolicy: "no-referrer", src: u });
+      $(".hero-in", w).append(img);
+    });
+    // Fetch missing info once per book (the guard prevents endless retries).
+    if ((!urls.length || !m.desc) && !tried.has(b.id)) {
+      tried.add(b.id);
+      enqueue(b, true).then(() => { if (pool[i] === b) draw(); });
+    }
   };
   draw();
   const timer = setInterval(() => { if (!w.isConnected) return clearInterval(timer); i = (i + 1) % pool.length; draw(); }, 9000);

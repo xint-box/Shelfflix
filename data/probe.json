@@ -1,0 +1,127 @@
+{
+ "openlibrary": {
+  "harry-potter-and-the-sorcerer-s-stone-j-k-rowling": {
+   "L": {
+    "status": 200,
+    "bytes": 58885,
+    "w": 307,
+    "h": 500
+   },
+   "M": {
+    "status": 200,
+    "bytes": 25958,
+    "w": 180,
+    "h": 293
+   }
+  },
+  "circe-madeline-miller": {
+   "L": {
+    "status": 200,
+    "bytes": 75609,
+    "w": 315,
+    "h": 475
+   },
+   "M": {
+    "status": 200,
+    "bytes": 30578,
+    "w": 180,
+    "h": 271
+   }
+  },
+  "fourth-wing-rebecca-yarros": {
+   "L": {
+    "status": 200,
+    "bytes": 99579,
+    "w": 333,
+    "h": 500
+   },
+   "M": {
+    "status": 200,
+    "bytes": 28982,
+    "w": 180,
+    "h": 270
+   }
+  },
+  "the-lightning-thief-rick-riordan": {
+   "L": {
+    "status": 200,
+    "bytes": 23424,
+    "w": 238,
+    "h": 315
+   },
+   "M": {
+    "status": 200,
+    "bytes": 17170,
+    "w": 180,
+    "h": 238
+   }
+  },
+  "twisted-love-ana-huang": {
+   "L": {
+    "status": 200,
+    "bytes": 28649,
+    "w": 313,
+    "h": 500
+   },
+   "M": {
+    "status": 200,
+    "bytes": 11943,
+    "w": 180,
+    "h": 287
+   }
+  },
+  "a-court-of-thorns-and-roses-sarah-j-maas": {
+   "L": {
+    "status": 200,
+    "bytes": 49773,
+    "w": 328,
+    "h": 500
+   },
+   "M": {
+    "status": 200,
+    "bytes": 18716,
+    "w": 180,
+    "h": 273
+   }
+  },
+  "six-of-crows-leigh-bardugo": {
+   "L": {
+    "status": 200,
+    "bytes": 48170,
+    "w": 317,
+    "h": 500
+   },
+   "M": {
+    "status": 200,
+    "bytes": 17527,
+    "w": 180,
+    "h": 283
+   }
+  },
+  "the-hobbit-j-r-r-tolkien": {
+   "L": {
+    "status": 200,
+    "bytes": 37706,
+    "w": 301,
+    "h": 500
+   },
+   "M": {
+    "status": 200,
+    "bytes": 16302,
+    "w": 180,
+    "h": 298
+   }
+  }
+ },
+ "google": {
+  "harry-potter-sorcerers-stone": {
+   "apiStatus": 429
+  },
+  "circe": {
+   "apiStatus": 429
+  },
+  "fourth-wing": {
+   "apiStatus": 429
+  }
+ }
+}

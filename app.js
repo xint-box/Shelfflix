@@ -135,7 +135,7 @@ function credits() {
   const el = document.createElement("p"); el.className = "credits";
   if (!list.length) return el;
   el.innerHTML = "Category artwork (public domain, Wikimedia Commons): " + list.map(([c, a]) =>
-    `${esc(c)}: <a href="${esc(a.page)}" target="_blank" rel="noopener">${esc(a.title.slice(0, 60))}</a>${a.artist ? " by " + esc(a.artist) : ""}`).join(" · ");
+    `${esc(c)}: <a href="${esc(a.page)}" target="_blank" rel="noopener">${esc(a.title.replace(/\s*(title|label)\s*QS:.*$/i, "").slice(0, 60))}</a>${a.artist ? " by " + esc(a.artist) : ""}`).join(" · ");
   return el;
 }
 const groupBy = (arr, f) => arr.reduce((m, x) => { const k = f(x); if (k) (m[k] ||= []).push(x); return m; }, {});

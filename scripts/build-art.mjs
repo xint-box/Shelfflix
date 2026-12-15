@@ -16,12 +16,13 @@ const QUERIES = {
   "Young Adult": ["Waterhouse The Lady of Shalott", "Waterhouse Miranda The Tempest", "Pre-Raphaelite painting young woman"],
   "Mystery & Thriller": ["Sidney Paget Sherlock Holmes Strand illustration", "Dore London a pilgrimage engraving", "foggy London street painting"],
   "Classics": ["Spitzweg The Bookworm", "old library painting books", "reading man painting library"],
-  "Kids": ["Tenniel Alice in Wonderland illustration", "Arthur Rackham illustration fairy tale", "Peter Pan illustration 1911"],
+  "Kids": ["John Tenniel Alice's Adventures in Wonderland 1865", "Walter Crane children's book illustration", "Arthur Rackham Peter Pan in Kensington Gardens", "Beatrix Potter Peter Rabbit illustration", "Alice in Wonderland illustration"],
   "History & Reference": ["Gutenberg Bible page", "antique map engraving", "illuminated manuscript page"],
   "Fiction": ["Fragonard The Reader", "woman reading painting 19th century", "reading girl painting"],
 };
 
 const strip = (h) => String(h || "").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+const clean = (t) => strip(t).replace(/\s*(title|label|description)\s*QS:.*$/i, "").replace(/\s*\($/, "").trim();
 const PD = /public domain|^pd\b|pd-|cc0/i;
 
 async function search(q) {
@@ -40,8 +41,8 @@ async function search(q) {
     return {
       thumb: ii.thumburl, page: ii.descriptionurl, w: ii.width, h: ii.height, mime: ii.mime,
       license: strip(md.LicenseShortName?.value),
-      title: strip(md.ObjectName?.value) || pg.title.replace(/^File:/, "").replace(/\.\w+$/, ""),
-      artist: strip(md.Artist?.value).slice(0, 80),
+      title: clean(md.ObjectName?.value) || pg.title.replace(/^File:/, "").replace(/\.\w+$/, ""),
+      artist: clean((strip(md.Artist?.value).split(/\s*\(/)[0] || "")).slice(0, 60),
     };
   }).filter(Boolean);
 }

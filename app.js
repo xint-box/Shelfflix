@@ -160,7 +160,6 @@ function hero(books) {
     // Try each cover URL in order; use the first one that really loads (sharp, full size).
     firstGood(urls).then((u) => {
       if (!u || !w.isConnected || pool[i] !== b) return;
-      $(".hero-bg", w).style.backgroundImage = `url('${u}')`;
       const img = Object.assign(new Image(), { className: "hero-cover", alt: "", referrerPolicy: "no-referrer", src: u });
       $(".hero-in", w).append(img);
     });

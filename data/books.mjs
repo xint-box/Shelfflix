@@ -1,4 +1,5 @@
-// Seed library. Format: [title, author, series, number, genre, note]
+// Seed library. Format: [title, author, series, number, genre, note, altTitle]
+// altTitle (optional): the title a library catalog uses, when it differs from the cover (e.g. UK vs US names).
 // Edit freely, then push to GitHub. New books can also be added from the website itself.
 
 export const idOf = (b) =>
@@ -10,7 +11,7 @@ const F = "Fantasy", R = "Romance", D = "Dark Romance", M = "Mythology & Legends
 
 const rows = [
   // Harry Potter
-  ["Harry Potter and the Sorcerer's Stone", "J.K. Rowling", "Harry Potter", 1, F],
+  ["Harry Potter and the Sorcerer's Stone", "J.K. Rowling", "Harry Potter", 1, F, "", "Harry Potter and the Philosopher's Stone"],
   ["Harry Potter and the Chamber of Secrets", "J.K. Rowling", "Harry Potter", 2, F],
   ["Harry Potter and the Prisoner of Azkaban", "J.K. Rowling", "Harry Potter", 3, F],
   ["Harry Potter and the Goblet of Fire", "J.K. Rowling", "Harry Potter", 4, F],
@@ -20,7 +21,7 @@ const rows = [
   ["Harry Potter and the Cursed Child", "J.K. Rowling", "Harry Potter", 8, F, "Play by Jack Thorne (Sphere ed.)"],
   ["Harry Potter y la piedra filosofal", "J.K. Rowling", "Harry Potter", 1, F, "Spanish edition (Salamandra)"],
   ["Fantastic Beasts and Where to Find Them: The Original Screenplay", "J.K. Rowling", "Fantastic Beasts", 1, F],
-  ["Fantastic Beasts: The Crimes of Grindelwald: The Original Screenplay", "J.K. Rowling", "Fantastic Beasts", 2, F],
+  ["Fantastic Beasts: The Crimes of Grindelwald: The Original Screenplay", "J.K. Rowling", "Fantastic Beasts", 2, F, "", "Crimes of Grindelwald"],
 
   // Tolkien
   ["The Hobbit", "J.R.R. Tolkien", "Middle-earth", 1, F, "Del Rey"],
@@ -51,7 +52,7 @@ const rows = [
   ["The Red Pyramid", "Rick Riordan", "The Kane Chronicles", 1, M],
   ["The Throne of Fire", "Rick Riordan", "The Kane Chronicles", 2, M],
   ["The Serpent's Shadow", "Rick Riordan", "The Kane Chronicles", 3, M],
-  ["The Red Pyramid: The Graphic Novel", "Rick Riordan", "The Kane Chronicles", 1, M, "Graphic novel"],
+  ["The Red Pyramid: The Graphic Novel", "Rick Riordan", "The Kane Chronicles", 1, M, "Graphic novel", "The Red Pyramid Graphic Novel"],
   ["The Sword of Summer", "Rick Riordan", "Magnus Chase and the Gods of Asgard", 1, M, "Puffin UK"],
   ["The Hammer of Thor", "Rick Riordan", "Magnus Chase and the Gods of Asgard", 2, M, "Puffin UK"],
   ["The Ship of the Dead", "Rick Riordan", "Magnus Chase and the Gods of Asgard", 3, M, "Puffin UK"],
@@ -62,7 +63,7 @@ const rows = [
   // Mythology
   ["Circe", "Madeline Miller", null, null, M],
   ["The Song of Achilles", "Madeline Miller", null, null, M, "Orange Prize winner"],
-  ["Mythology: Timeless Tales of Gods and Heroes", "Edith Hamilton", null, null, M, "Illustrated anniversary edition"],
+  ["Mythology: Timeless Tales of Gods and Heroes", "Edith Hamilton", null, null, M, "Illustrated anniversary edition", "Mythology"],
   ["The Greek Myths: 1", "Robert Graves", "The Greek Myths", 1, M],
   ["Greek Mythology", "", null, null, M, "Author not visible on spine; edit me"],
   ["Finding Faeries", "", null, null, M, "Author not clear on spine; edit me"],
@@ -166,7 +167,7 @@ const rows = [
   ["Bloodguard", "Cecy Robson", null, null, F],
   ["Ugly Love", "Colleen Hoover", null, null, R],
   ["The Fault in Our Stars", "John Green", null, null, Y],
-  ["Forest of the Pygmies", "Isabel Allende", "Eagle and Jaguar", 3, Y],
+  ["Forest of the Pygmies", "Isabel Allende", "Eagle and Jaguar", 3, Y, "", "El bosque de los pigmeos"],
 
   // Classics, history, kids
   ["Lord of the Flies", "William Golding", null, null, C, "Penguin Classics Deluxe"],
@@ -177,8 +178,8 @@ const rows = [
   ["Espanto Marino", "R.L. Stine", "Escalofríos: HorrorLandia", 2, K, "Spanish edition"],
 ];
 
-export const SEED = rows.map(([title, author, series, n, genre, note]) => {
-  const b = { title, author, series, n, genre, note: note || "" };
+export const SEED = rows.map(([title, author, series, n, genre, note, alt]) => {
+  const b = { title, author, series, n, genre, note: note || "", alt: alt || null };
   b.id = idOf(b);
   return b;
 });

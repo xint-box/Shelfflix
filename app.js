@@ -248,6 +248,7 @@ $("#main").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.targe
 
 async function openDetail(id) {
   const b = byId(id); if (!b) return;
+  let loading = !infoOf(b).desc;
   const draw = () => {
     const m = infoOf(b), c = coverOf(b);
     const q = encodeURIComponent(b.title + " " + (b.author || ""));
@@ -257,7 +258,7 @@ async function openDetail(id) {
         <div class="muted">by ${esc(b.author || "Unknown")}${b.series ? ` · ${esc(b.series)}${b.n ? " #" + b.n : ""}` : ""}</div>
         <div class="facts" style="margin-top:.7rem">${m.year ? `<span>📅 ${m.year}</span>` : ""}${m.pages ? `<span>📄 ${m.pages} pages</span>` : ""}${m.rating ? `<span>⭐ ${m.rating}</span>` : ""}${m.publisher ? `<span>🏢 ${esc(m.publisher)}</span>` : ""}</div>
         ${m.subjects && m.subjects.length ? `<div class="chips">${m.subjects.map((s) => `<span>${esc(s)}</span>`).join("")}</div>` : ""}
-        <p class="desc">${m.desc ? esc(m.desc) : "Loading description…"}</p>
+        <p class="desc">${m.desc ? esc(m.desc) : loading ? "Loading description…" : "No description available for this edition."}</p>
         ${b.note ? `<p class="muted">📝 ${esc(b.note)}</p>` : ""}
         <div class="row-btns">
           <button class="btn primary" id="dFav">${favs.has(id) ? "♥ In My List" : "♡ Add to My List"}</button>
@@ -277,7 +278,7 @@ async function openDetail(id) {
     const del = $("#dDel"); if (del) del.onclick = () => { userBooks = userBooks.filter((x) => x.id !== id); favs.delete(id); store.set("books", userBooks); saveFavs(); closeModal(); render(); };
   };
   draw(); $("#modal").classList.remove("hidden");
-  if (!infoOf(b).desc) { await enqueue(b, true); if (!$("#modal").classList.contains("hidden")) draw(); }
+  if (loading) { await enqueue(b, true); loading = false; if (!$("#modal").classList.contains("hidden")) draw(); }
 }
 function closeModal() { $("#modal").classList.add("hidden"); }
 $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });

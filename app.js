@@ -14,6 +14,7 @@ let favs = new Set(store.get("favs", []));
 let metaCache = store.get("meta3", {}); // bump this name to ignore old cached lookups
 let overrides = store.get("covers", {}); // covers you chose yourself
 let prebuilt = {};
+let art = {};
 const GENRES = ["Fantasy", "Romance", "Dark Romance", "Mythology & Legends", "Young Adult", "Mystery & Thriller", "Classics", "Kids", "History & Reference", "Fiction"];
 const all = () => [...SEED, ...userBooks];
 const byId = (id) => all().find((b) => b.id === id);
@@ -111,18 +112,31 @@ function rowSection(title, books, { top10 = false, sub = "" } = {}) {
   return w;
 }
 function tilesSection(title, items, onClick) {
+  // items: [{ name, count, imgs: [cover urls] , art: {thumb} }]
   const w = document.createElement("section");
   w.className = "rowwrap";
   w.innerHTML = `<h3>${esc(title)}</h3><div class="row"></div>`;
-  items.forEach(([name, count]) => {
+  items.forEach(({ name, count, imgs, art }) => {
     const t = document.createElement("div");
-    t.className = "tile";
+    t.className = "tile" + (art ? " wide" : "");
     t.style.background = `linear-gradient(135deg,hsl(${hue(name)} 55% 32%),hsl(${(hue(name) + 40) % 360} 55% 14%))`;
-    t.innerHTML = `<div>${esc(name)}<small>${count} book${count > 1 ? "s" : ""}</small></div>`;
+    let bg = "";
+    if (art && art.thumb) bg = `<div class="tile-art" style="background-image:url('${esc(art.thumb)}')"></div>`;
+    else if (imgs && imgs.length) bg = `<div class="tile-covers">${imgs.map((u) =>
+      `<img src="${esc(u.replace("-L.jpg", "-M.jpg"))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`).join("")}</div>`;
+    t.innerHTML = `${bg}<div class="tile-label">${esc(name)}<small>${count} book${count > 1 ? "s" : ""}</small></div>`;
     t.onclick = () => onClick(name);
     $(".row", w).append(t);
   });
   return w;
+}
+function credits() {
+  const list = Object.entries(art).filter(([, a]) => a && a.page);
+  const el = document.createElement("p"); el.className = "credits";
+  if (!list.length) return el;
+  el.innerHTML = "Category artwork (public domain, Wikimedia Commons): " + list.map(([c, a]) =>
+    `${esc(c)}: <a href="${esc(a.page)}" target="_blank" rel="noopener">${esc(a.title.slice(0, 60))}</a>${a.artist ? " by " + esc(a.artist) : ""}`).join(" · ");
+  return el;
 }
 const groupBy = (arr, f) => arr.reduce((m, x) => { const k = f(x); if (k) (m[k] ||= []).push(x); return m; }, {});
 const seriesSort = (a, b) => (a.n ?? 999) - (b.n ?? 999) || a.title.localeCompare(b.title);
@@ -215,10 +229,11 @@ function render() {
   // HOME
   main.append(hero(books));
   const byAuthor = Object.entries(groupBy(books, (b) => b.author)).sort((a, b) => b[1].length - a[1].length);
-  main.append(tilesSection("Browse by Author", byAuthor.slice(0, 14).map(([a, bs]) => [a, bs.length]),
+  main.append(tilesSection("Browse by Author", byAuthor.slice(0, 14).map(([a, bs]) => ({
+      name: a, count: bs.length, imgs: bs.map((b) => urlsOf(b)[0]).filter(Boolean).slice(0, 4) })),
     (a) => go("filter", { title: a, books: books.filter((b) => b.author === a).sort(seriesSort) })));
   const genreCounts = Object.entries(groupBy(books, (b) => b.genre)).sort((a, b) => b[1].length - a[1].length);
-  main.append(tilesSection("Browse by Category", genreCounts.map(([g, bs]) => [g, bs.length]),
+  main.append(tilesSection("Browse by Category", genreCounts.map(([g, bs]) => ({ name: g, count: bs.length, art: art[g] })),
     (g) => go("filter", { title: g, books: books.filter((b) => b.genre === g) })));
   const top = TOP10.map(byId).filter(Boolean);
   main.append(rowSection("Top 10 on Shelfflix today", top, { top10: true }));
@@ -232,6 +247,7 @@ function render() {
   const rnd = [...books].sort(() => Math.random() - 0.5).slice(0, 14);
   main.append(rowSection("Pick something at random", rnd));
   big.slice(0, 6).forEach(([s, bs]) => main.append(rowSection(s, bs.sort(seriesSort), { sub: bs[0].author })));
+  main.append(credits());
 }
 function grid(main, title, books, empty = "Nothing here yet.") {
   main.innerHTML = `<div class="pagehead"><h2>${esc(title)}</h2></div>`;
@@ -349,6 +365,7 @@ function toast(msg) {
 async function start() {
   $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
   try { prebuilt = await (await fetch("data/metadata.json")).json(); } catch { prebuilt = {}; }
+  try { art = await (await fetch("data/art.json")).json(); } catch { art = {}; }
   render();
 }
 if (sessionStorage.getItem("sf_in") === "1" && store.get("hash", null)) start(); else showLogin();

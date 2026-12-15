@@ -91,9 +91,18 @@ main{padding-bottom:4rem}
 .top10 .card{position:relative}
 
 /* provider-style author tiles */
-.tile{flex:0 0 150px;height:96px;border-radius:14px;display:grid;place-items:center;text-align:center;padding:.5rem;font-weight:800;cursor:pointer;
-  border:1px solid #ffffff22;transition:transform .15s;font-size:.95rem}
-.tile:hover{transform:scale(1.06)}
+.tile{position:relative;overflow:hidden;flex:0 0 190px;height:112px;border-radius:14px;display:grid;place-items:center;text-align:center;padding:.5rem;font-weight:800;cursor:pointer;
+  border:1px solid #ffffff22;transition:transform .15s;font-size:.98rem}
+.tile.wide{flex-basis:270px;height:150px;font-size:1.1rem}
+.tile:hover{transform:scale(1.05)}
+.tile-art{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .35s}
+.tile:hover .tile-art{transform:scale(1.1)}
+.tile-covers{position:absolute;inset:0;display:flex}
+.tile-covers img{flex:1;min-width:0;height:100%;object-fit:cover}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000d,#0008 55%,#0005)}
+.tile-label{position:relative;z-index:2;text-shadow:0 2px 12px #000,0 0 3px #000}
+.credits{padding:2rem 4% 0;color:var(--muted);font-size:.75rem;line-height:1.6}
+.credits a{color:var(--muted)}
 .tile small{display:block;font-weight:400;opacity:.8;margin-top:.2rem}
 
 /* grids */

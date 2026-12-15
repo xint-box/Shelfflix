@@ -11,7 +11,8 @@ const store = {
 };
 let userBooks = store.get("books", []);
 let favs = new Set(store.get("favs", []));
-let metaCache = store.get("meta", {});
+let metaCache = store.get("meta2", {}); // "meta2": ignores old cached (wrong) covers
+let overrides = store.get("covers", {}); // covers you chose yourself
 let prebuilt = {};
 const GENRES = ["Fantasy", "Romance", "Dark Romance", "Mythology & Legends", "Young Adult", "Mystery & Thriller", "Classics", "Kids", "History & Reference", "Fiction"];
 const all = () => [...SEED, ...userBooks];
@@ -46,7 +47,8 @@ $("#loginForm").addEventListener("submit", async (e) => {
 function logout() { sessionStorage.removeItem("sf_in"); showLogin(); }
 
 /* ---------- metadata & covers ---------- */
-const coverOf = (b) => b.cover || (metaCache[b.id] || prebuilt[b.id] || {}).cover || (metaCache[b.id] || prebuilt[b.id] || {}).cover2 || null;
+const urlsOf = (b) => { const m = infoOf(b); return [overrides[b.id], b.cover, m.cover, m.cover2].filter(Boolean); };
+const coverOf = (b) => urlsOf(b)[0] || null;
 const infoOf = (b) => ({ ...(prebuilt[b.id] || {}), ...(metaCache[b.id] || {}) });
 const queue = []; let running = 0;
 function enqueue(b, withDesc = false) {
@@ -58,7 +60,7 @@ async function pump() {
     const { b, withDesc, res } = queue.shift(); running++;
     lookup(b, { withDesc }).then((m) => {
       metaCache[b.id] = { ...(metaCache[b.id] || {}), ...m };
-      store.set("meta", metaCache); res(m);
+      store.set("meta2", metaCache); res(m);
     }).catch(() => res({})).finally(() => { running--; pump(); });
   }
 }
@@ -68,10 +70,7 @@ const placeholder = (b) => `background:linear-gradient(160deg,hsl(${hue(b.title)
 function hydrate(el, b) {
   // Fallback chain: own/known cover -> Google cover -> colored placeholder.
   const img = $("img", el);
-  const tryUrls = () => {
-    const m = infoOf(b);
-    return [b.cover, m.cover, m.cover2].filter(Boolean);
-  };
+  const tryUrls = () => urlsOf(b);
   const apply = (urls) => {
     if (!urls.length) return false;
     const [u, ...rest] = urls;
@@ -146,7 +145,7 @@ function hero(books) {
   const w = document.createElement("section"); w.className = "hero";
   let i = 0;
   const draw = () => {
-    const b = pool[i], m = infoOf(b), urls = [b.cover, m.cover, m.cover2].filter(Boolean);
+    const b = pool[i], m = infoOf(b), urls = urlsOf(b);
     w.innerHTML = `<div class="hero-bg" style="${placeholder(b)}"></div>
       <div class="hero-in"><div class="hero-text">
         <div class="tags">• ${esc(b.genre)} &nbsp;•&nbsp; ${esc(b.series)} &nbsp;•&nbsp; ${esc(m.year || "")}</div>
@@ -265,10 +264,17 @@ async function openDetail(id) {
           <button class="btn primary" id="dFav">${favs.has(id) ? "♥ In My List" : "♡ Add to My List"}</button>
           <a class="btn" target="_blank" rel="noopener" href="https://openlibrary.org/search?q=${q}">Open Library</a>
           <a class="btn" target="_blank" rel="noopener" href="https://www.goodreads.com/search?q=${q}">Goodreads</a>
+          <button class="btn" id="dCover">Change cover</button>
           ${b.custom ? `<button class="btn" id="dDel">Remove</button>` : ""}
         </div></div></div>`;
     $("#close").onclick = closeModal;
     $("#dFav").onclick = () => { toggleFav(id); draw(); render(); };
+    $("#dCover").onclick = () => {
+      const u = prompt("Paste a cover image URL (right-click any cover online > Copy image address).\nLeave empty to reset to automatic.", overrides[id] || "");
+      if (u === null) return;
+      u.trim() ? (overrides[id] = u.trim()) : delete overrides[id];
+      store.set("covers", overrides); draw(); render(); toast("Cover updated");
+    };
     const del = $("#dDel"); if (del) del.onclick = () => { userBooks = userBooks.filter((x) => x.id !== id); favs.delete(id); store.set("books", userBooks); saveFavs(); closeModal(); render(); };
   };
   draw(); $("#modal").classList.remove("hidden");

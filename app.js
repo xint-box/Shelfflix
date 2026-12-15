@@ -140,13 +140,27 @@ function firstGood(urls, minW = 50) {
     next(0);
   });
 }
+// Backdrop: a wall of your real covers. Medium-size images shown BELOW their native width,
+// so they stay sharp (a 300px cover stretched across a wide banner could never be).
+function wall(books) {
+  const el = document.createElement("div"); el.className = "hero-wall";
+  books.map((b) => urlsOf(b)[0]).filter(Boolean).sort(() => Math.random() - 0.5).slice(0, 84).forEach((u) => {
+    const im = new Image(); im.alt = ""; im.referrerPolicy = "no-referrer"; im.decoding = "async";
+    im.onerror = () => im.remove();
+    im.src = u.replace("-L.jpg", "-M.jpg");
+    el.append(im);
+  });
+  return el;
+}
 function hero(books) {
   const pool = books.filter((b) => b.series && b.n === 1).slice(0, 7);
   const w = document.createElement("section"); w.className = "hero";
+  w.append(wall(books));
+  const slide = document.createElement("div"); slide.className = "hero-slide"; w.append(slide);
   let i = 0;
   const draw = () => {
     const b = pool[i], m = infoOf(b), urls = urlsOf(b);
-    w.innerHTML = `<div class="hero-bg" style="${placeholder(b)}"></div>
+    slide.innerHTML = `<div class="hero-bg" style="${placeholder(b)}"></div>
       <div class="hero-in"><div class="hero-text">
         <div class="tags">• ${esc(b.genre)} &nbsp;•&nbsp; ${esc(b.series)} &nbsp;•&nbsp; ${esc(m.year || "")}</div>
         <h2>${esc(b.title)}</h2><p>${esc(m.desc || "By " + b.author)}</p>

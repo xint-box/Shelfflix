@@ -11,7 +11,7 @@ const store = {
 };
 let userBooks = store.get("books", []);
 let favs = new Set(store.get("favs", []));
-let metaCache = store.get("meta2", {}); // "meta2": ignores old cached (wrong) covers
+let metaCache = store.get("meta3", {}); // bump this name to ignore old cached lookups
 let overrides = store.get("covers", {}); // covers you chose yourself
 let prebuilt = {};
 const GENRES = ["Fantasy", "Romance", "Dark Romance", "Mythology & Legends", "Young Adult", "Mystery & Thriller", "Classics", "Kids", "History & Reference", "Fiction"];
@@ -60,7 +60,7 @@ async function pump() {
     const { b, withDesc, res } = queue.shift(); running++;
     lookup(b, { withDesc }).then((m) => {
       metaCache[b.id] = { ...(metaCache[b.id] || {}), ...m };
-      store.set("meta2", metaCache); res(m);
+      store.set("meta3", metaCache); res(m);
     }).catch(() => res({})).finally(() => { running--; pump(); });
   }
 }
@@ -128,12 +128,12 @@ const groupBy = (arr, f) => arr.reduce((m, x) => { const k = f(x); if (k) (m[k] 
 const seriesSort = (a, b) => (a.n ?? 999) - (b.n ?? 999) || a.title.localeCompare(b.title);
 
 const tried = new Set();
-function firstGood(urls) {
+function firstGood(urls, minW = 50) {
   return new Promise((resolve) => {
     const next = (k) => {
       if (k >= urls.length) return resolve(null);
       const im = new Image(); im.referrerPolicy = "no-referrer";
-      im.onload = () => (im.naturalWidth > 50 ? resolve(urls[k]) : next(k + 1));
+      im.onload = () => (im.naturalWidth >= minW ? resolve(urls[k]) : next(k + 1));
       im.onerror = () => next(k + 1);
       im.src = urls[k];
     };
@@ -158,7 +158,7 @@ function hero(books) {
     $("[data-fav]", w).onclick = () => { toggleFav(b.id); draw(); };
     w.querySelectorAll(".dots i").forEach((d) => (d.onclick = () => { i = +d.dataset.k; draw(); }));
     // Try each cover URL in order; use the first one that really loads (sharp, full size).
-    firstGood(urls).then((u) => {
+    firstGood(urls, 250).then((u) => u || firstGood(urls)).then((u) => { // prefer a sharp (250px+) cover, else any
       if (!u || !w.isConnected || pool[i] !== b) return;
       const img = Object.assign(new Image(), { className: "hero-cover", alt: "", referrerPolicy: "no-referrer", src: u });
       $(".hero-in", w).append(img);
